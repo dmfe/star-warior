@@ -78,7 +78,7 @@ pub fn init(
         .speed = 400.0,
         .color = .yellow,
     }, .{
-        .projectile_size = 5.0,
+        .projectile_size = 16.0,
         .projectile_speed = 800.0,
         .projectile_color = .green,
         .cooldown = 0.1,

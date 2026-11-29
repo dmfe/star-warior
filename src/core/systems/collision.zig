@@ -31,7 +31,11 @@ pub fn update(
 
     for (enemies) |*e| {
         for (projectiles) |*p| {
-            if (p.body.is_collided(&e.body) and !e.destroyed) {
+            if (
+                !p.destroyed and
+                !e.destroyed and
+                p.body.is_collided(&e.body)
+            ) {
                 try explosions.append(
                     allocator,
                     Explosion.init(

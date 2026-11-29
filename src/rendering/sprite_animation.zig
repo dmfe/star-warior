@@ -20,3 +20,19 @@ pub fn update(
     }
 }
 
+pub fn frameAtTime(
+    age: f32,
+    frame_duration: f32,
+    frame_count: u32,
+) u32 {
+    std.debug.assert(age >= 0.0);
+    std.debug.assert(frame_duration > 0.0);
+    std.debug.assert(frame_count > 0);
+
+    const absolute_frame: u64 = @intFromFloat(
+        @floor(age / frame_duration),
+    );
+
+    return @intCast(absolute_frame % frame_count);
+}
+

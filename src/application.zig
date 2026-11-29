@@ -58,6 +58,10 @@ pub fn init(config: Config) !Self {
         "texture/player",
         "star-warior-sheet-128-480.png",
     );
+    _ = try resources.loadTexture(
+        "texture/player_projectile",
+        "bolts-64-32.png",
+    );
 
     const main_menu = try MainMenu.init(&resources);
 

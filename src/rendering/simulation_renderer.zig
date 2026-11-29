@@ -4,21 +4,23 @@ const resources_module = @import("resources");
 
 const SimulationView = core.SimulationView;
 const Enemy = core.Enemy;
-const Projectile = core.Projectile;
 const Explosion = core.Explosion;
 
 const ResourceManager = resources_module.ResourceManager;
 
 const PlayerRenderer = @import("player_renderer.zig");
+const ProjectileRenderer = @import("projectile_renderer.zig");
 
 const Self = @This();
 player_renderer: PlayerRenderer,
+projectile_renderer: ProjectileRenderer,
 
 pub fn init(
     resources: *const ResourceManager,
 ) !Self {
     return .{
         .player_renderer = try PlayerRenderer.init(resources),
+        .projectile_renderer = try ProjectileRenderer.init(resources),
     };
 }
 
@@ -38,8 +40,14 @@ pub fn draw(
         resources,
         view.player,
     );
+
     drawEnemies(view.enemies);
-    drawProjectiles(view.projectiles);
+
+    self.projectile_renderer.draw(
+        resources,
+        view.projectiles,
+    );
+
     drawExplosions(view.explosions);
 }
 
@@ -53,19 +61,6 @@ fn drawEnemies(
             e.body.size,
             e.body.size,
             e.body.color
-        );
-}
-
-fn drawProjectiles(
-    projectiles: []const Projectile,
-) void {
-    for (projectiles) |p|
-        platform.drawRect(
-            p.body.position.x - p.body.size / 2.0,
-            p.body.position.y - p.body.size / 2.0, 
-            p.body.size,
-            p.body.size,
-            p.body.color
         );
 }
 
