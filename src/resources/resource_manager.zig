@@ -5,13 +5,12 @@ const handles = @import("handles.zig");
 const ResourceStorage = @import("resource_storage.zig").ResourceStorage;
 const ShaderHandle = handles.ShaderHandle;
 const TextureHandle = handles.TextureHandle;
+const SoundHandle = handles.SoundHandle;
 
 const Shader = platform.Shader;
-
 fn destroyShader(shader: *Shader) void {
     shader.deinit();
 }
-
 const ShaderStorage = ResourceStorage(
     Shader,
     ShaderHandle,
@@ -19,31 +18,42 @@ const ShaderStorage = ResourceStorage(
 );
 
 const Texture = platform.Texture;
-
 fn destroyTexture(texture: *Texture) void {
     texture.deinit();
 }
-
 const TextureStorage = ResourceStorage(
     Texture,
     TextureHandle,
     destroyTexture,
 );
 
+const Sound = platform.Sound;
+fn destroySound(sound: *Sound) void {
+    sound.deinit();
+}
+const SoundStorage = ResourceStorage(
+    Sound,
+    SoundHandle,
+    destroySound,
+);
+
 const Self = @This();
 allocator: std.mem.Allocator,
 shaders: ShaderStorage,
 textures: TextureStorage,
+sounds: SoundStorage,
 
 pub fn init(allocator: std.mem.Allocator) Self {
     return .{
         .allocator = allocator,
         .shaders = ShaderStorage.init(allocator),
         .textures = TextureStorage.init(allocator),
+        .sounds = SoundStorage.init(allocator),
     };
 }
 
 pub fn deinit(self: *Self) void {
+    self.sounds.deinit();
     self.textures.deinit();
     self.shaders.deinit();
     self.* = undefined;
@@ -137,5 +147,50 @@ pub fn getTextureConst(
     handle: TextureHandle,
 ) ?*const Texture {
     return self.textures.getConst(handle);
+}
+
+pub fn loadSound(
+    self: *Self,
+    id: []const u8,
+    path: [:0]const u8,
+) !SoundHandle {
+    if (self.findSound(id)) |_|
+        return error.DuplicateResourceId;
+
+    var sound = try Sound.init(
+        path,
+        self.allocator,
+    );
+    errdefer sound.deinit();
+
+    return try self.sounds.insert(id, sound);
+}
+
+pub fn findSound(
+    self: *const Self,
+    id: []const u8,
+) ?SoundHandle {
+    return self.sounds.find(id);
+}
+
+pub fn requireSound(
+    self: *const Self,
+    id: []const u8,
+) !SoundHandle {
+    return self.sounds.require(id);
+}
+
+pub fn getSound(
+    self: *Self,
+    handle: SoundHandle,
+) ?*Sound {
+    return self.sounds.get(handle);
+}
+
+pub fn getSoundConst(
+    self: *const Self,
+    handle: SoundHandle,
+) ?*const Sound {
+    return self.sounds.getConst(handle);
 }
 

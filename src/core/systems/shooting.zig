@@ -9,30 +9,37 @@ pub fn update(
     projectiles: *std.ArrayList(Projectile),
     input: Input,
     current_time: f64,
-) !void {
+) !bool {
     const weapon = &player.weapon;
-    if (input.pressed.space and weapon.canActivate(current_time)) {
-        const projectile: Projectile =  .{
-            .body = .{
-                .position = .{
-                    .x = player.body.position.x, 
-                    .y = player.body.position.y - player.body.bounds.y / 2.0,
-                },
-                .bounds = .{
-                    .x = weapon.projectile_size,
-                    .y = weapon.projectile_size,
-                },
-                .hitbox = .{
-                    .scale = .{
-                        .x = 0.75,
-                        .y = 0.75,
-                    },
-                },
-                .speed = weapon.projectile_speed,
-            },
-        };
-        try projectiles.append(allocator, projectile);
-        weapon.updateActivation(current_time);
+    if (
+        !input.pressed.space or
+        !weapon.canActivate(current_time)
+    ) {
+        return false;
     }
+
+    const projectile: Projectile =  .{
+        .body = .{
+            .position = .{
+                .x = player.body.position.x, 
+                .y = player.body.position.y - player.body.bounds.y / 2.0,
+            },
+            .bounds = .{
+                .x = weapon.projectile_size,
+                .y = weapon.projectile_size,
+            },
+            .hitbox = .{
+                .scale = .{
+                    .x = 0.75,
+                    .y = 0.75,
+                },
+            },
+            .speed = weapon.projectile_speed,
+        },
+    };
+    try projectiles.append(allocator, projectile);
+    weapon.updateActivation(current_time);
+
+    return true;
 }
 

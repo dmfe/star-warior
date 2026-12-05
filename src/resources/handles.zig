@@ -6,6 +6,10 @@ pub const TextureHandle = enum(u32) {
     _,
 };
 
+pub const SoundHandle = enum(u32) {
+    _,
+};
+
 pub const FontHandle = enum(u32) {
     _,
 };

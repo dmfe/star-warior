@@ -7,7 +7,7 @@ const Vec2 = common.Vec2;
 
 const Input = @import("input.zig");
 const Statistics = @import("statistics.zig");
-const Event = @import("simulation_event.zig").Event;
+const Events = @import("simulation_events.zig").Events;
 const SimulationContext = @import("simulation_context.zig").Context;
 const SimulationView = @import("simulation_view.zig").SimulationView;
 
@@ -116,7 +116,9 @@ pub fn update(
     input: Input,
     delta_time: f32,
     context: *SimulationContext,
-) !Event {
+) !Events {
+    var events: Events = .{};
+
     self.simulation_time += @as(f64, delta_time);
 
     const screen_size: Vec2 = .{
@@ -125,7 +127,7 @@ pub fn update(
     };
 
     movement.updatePlayer(&self.player, input, screen_size, delta_time);
-    try shooting.update(
+    events.player_shot = try shooting.update(
         self.allocator,
         &self.player,
         &self.projectiles,
@@ -159,10 +161,9 @@ pub fn update(
         screen_size
     );
 
-    if (collision_result.player_died)
-        return .player_died;
+    events.player_died = collision_result.player_died;
 
-    return .none;
+    return events;
 }
 
 pub fn view(self: *const Self) SimulationView {

@@ -17,9 +17,12 @@ pub const deltaTime = common.deltaTime;
 pub const screenWidth = common.screenWidth;
 pub const screenHeight = common.screenHeight;
 pub const measureText = common.measureText; 
+pub const initAudio = common.initAudio;
+pub const closeAudio = common.closeAudio;
 
 pub const Shader = @import("raylib/shader.zig");
 pub const Texture = @import("raylib/texture.zig");
+pub const Sound = @import("raylib/sound.zig");
 
 const storage = if (builtin.target.os.tag == .emscripten)
     @import("storage_web.zig")

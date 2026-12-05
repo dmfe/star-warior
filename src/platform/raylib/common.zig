@@ -20,6 +20,14 @@ pub fn shouldClose() bool {
     return rl.windowShouldClose();
 }
 
+// Sound
+pub fn initAudio() void {
+    rl.initAudioDevice();
+}
+
+pub fn closeAudio() void {
+    rl.closeAudioDevice();
+}
 
 // Time / size / frame
 pub fn getTime() f64 {

@@ -76,6 +76,17 @@ pub fn build(b: *std.Build) !void {
     rendering.root_module.addImport("platform", platform.root_module);
     rendering.root_module.addImport("resources", resources.root_module);
 
+    const audio = b.addLibrary(.{
+        .name = "audio",
+        .root_module = b.addModule("audio", .{
+            .root_source_file = b.path("src/audio/root.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    audio.root_module.addImport("core", core.root_module);
+    audio.root_module.addImport("resources", resources.root_module);
+
     const gameplay = b.addLibrary(.{
         .name = "gameplay",
         .root_module = b.addModule("gameplay", .{
@@ -104,6 +115,7 @@ pub fn build(b: *std.Build) !void {
     app.root_module.addImport("platform", platform.root_module);
     app.root_module.addImport("resources", resources.root_module);
     app.root_module.addImport("rendering", rendering.root_module);
+    app.root_module.addImport("audio", audio.root_module);
 
     const exe_name = b.option(
         []const u8,

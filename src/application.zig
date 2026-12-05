@@ -46,6 +46,9 @@ pub fn init(config: Config) !Self {
     );
     errdefer platform.closeWindow();
 
+    platform.initAudio();
+    errdefer platform.closeAudio();
+
     var resources = ResourceManager.init(allocator);
     errdefer resources.deinit();
 
@@ -78,6 +81,10 @@ pub fn init(config: Config) !Self {
         "texture/explosion_organic",
         "explosion-organic.png"
     );
+    _ = try resources.loadSound(
+        "sound/player_shot",
+        "blaster.wav"
+    );
 
     const main_menu = try MainMenu.init(&resources);
 
@@ -95,6 +102,7 @@ pub fn init(config: Config) !Self {
 pub fn deinit(self: *Self) void {
     self.state.deinit();
     self.resources.deinit();
+    platform.closeAudio();
     platform.closeWindow();
 }
 
@@ -107,6 +115,7 @@ pub fn run(self: *Self) !void {
         const command: AppCommand = switch (self.state) {
             .main_menu => |*main_menu| main_menu.update(input),
             .gameplay => |*gameplay| try gameplay.update(
+                &self.resources,
                 input,
                 &self.settings,
                 delta_time,

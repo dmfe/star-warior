@@ -4,6 +4,7 @@ const core = @import("core");
 const settings_module = @import("settings");
 const gameplay = @import("gameplay");
 const rendering = @import("rendering");
+const audio = @import("audio");
 const resources_module = @import("resources");
 const storage = @import("../storage.zig");
 
@@ -30,12 +31,15 @@ const BackgroundRenderer = rendering.BackgroundRenderer;
 const SimulationRenderer = rendering.SimulationRenderer;
 const HudRenderer = rendering.HudRenderer;
 
+const SoundEffects = audio.SoundEffects;
+
 const Self = @This();
 simulation: Simulation,
 layers: LayerStack,
 statistics: Statistics,
 background_renderer: BackgroundRenderer,
 simulation_renderer: SimulationRenderer,
+sound_effects: SoundEffects,
 hud_renderer: HudRenderer,
 
 pub fn init(
@@ -59,6 +63,7 @@ pub fn init(
         .statistics = .{ .max_score = max_score },
         .background_renderer = try BackgroundRenderer.init(resources),
         .simulation_renderer = try SimulationRenderer.init(resources),
+        .sound_effects = try SoundEffects.init(resources),
         .hud_renderer = HudRenderer.init(resources),
     };
 }
@@ -70,6 +75,7 @@ pub fn deinit(self: *Self) void {
 
 pub fn update(
     self: *Self,
+    resources: *const ResourceManager,
     input: Input,
     settings: *Settings,
     delta_time: f32,
@@ -91,20 +97,24 @@ pub fn update(
             .statistics = &self.statistics,
         };
 
-        const event = try self.simulation.update(
+        const events = try self.simulation.update(
             input,
             delta_time,
             &simulation_context,
         );
 
-        switch (event) {
-            .none => {},
-            .player_died => {
-                try self.layers.push(.{
-                    .game_over = .{},
-                });
-                storage.saveMaxScore(self.statistics.max_score);
-            },
+        self.sound_effects.handleEvents(
+            resources,
+            events,
+        );
+
+        if (events.player_died) {
+            try self.layers.push(.{
+                .game_over = .{},
+            });
+            storage.saveMaxScore(
+                self.statistics.max_score
+            );
         }
     }
 
