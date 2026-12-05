@@ -56,11 +56,23 @@ pub fn init(config: Config) !Self {
     );
     _ = try resources.loadTexture(
         "texture/player",
-        "star-warior-sheet-128-480.png",
+        "star-warior-sheet-160-600.png",
     );
     _ = try resources.loadTexture(
         "texture/player_projectile",
         "bolts-64-32.png",
+    );
+    _ = try resources.loadTexture(
+        "texture/enemy_small",
+        "enemy-organic-small-160-80.png"
+    );
+    _ = try resources.loadTexture(
+        "texture/enemy_medium",
+        "enemy-organic-medium-256-128.png"
+    );
+    _ = try resources.loadTexture(
+        "texture/enemy_big",
+        "enemy-organic-big-320-160.png"
     );
 
     const main_menu = try MainMenu.init(&resources);

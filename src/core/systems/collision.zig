@@ -41,7 +41,7 @@ pub fn update(
                     Explosion.init(
                         random,
                         e.body.position,
-                        e.body.size,
+                        (e.body.bounds.x + e.body.bounds.y) / 2.0,
                         e.body.color,
                     ),
                 );

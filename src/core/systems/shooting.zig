@@ -16,9 +16,18 @@ pub fn update(
             .body = .{
                 .position = .{
                     .x = player.body.position.x, 
-                    .y = player.body.position.y - player.body.size / 2.0,
+                    .y = player.body.position.y - player.body.bounds.y / 2.0,
                 },
-                .size = weapon.projectile_size,
+                .bounds = .{
+                    .x = weapon.projectile_size,
+                    .y = weapon.projectile_size,
+                },
+                .hitbox = .{
+                    .scale = .{
+                        .x = 0.75,
+                        .y = 0.75,
+                    },
+                },
                 .speed = weapon.projectile_speed,
                 .color = weapon.projectile_color,
             },

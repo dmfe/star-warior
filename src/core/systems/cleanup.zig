@@ -15,7 +15,8 @@ pub fn update(
         i -= 1;
         if (
             enemies.items[i].destroyed
-            or enemies.items[i].body.position.y > screen_size.y + enemies.items[i].body.size
+            or enemies.items[i].body.position.y >
+                screen_size.y + enemies.items[i].body.bounds.y / 2.0
         ) {
             _ = enemies.swapRemove(i);
         }
@@ -26,7 +27,8 @@ pub fn update(
         i -= 1;
         if (
             projectiles.items[i].destroyed
-            or projectiles.items[i].body.position.y < 0.0 - projectiles.items[i].body.size / 2.0
+            or projectiles.items[i].body.position.y <
+                0.0 - projectiles.items[i].body.bounds.y / 2.0
         ) {
             _ = projectiles.swapRemove(i);
         }

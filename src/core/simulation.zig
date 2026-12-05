@@ -74,7 +74,20 @@ pub fn init(
             .x = screen_size.x / 2.0,
             .y = screen_size.y / 2.0,
         },
-        .size = 32.0,
+        .bounds = .{
+            .x = 80.0,
+            .y = 120.0,
+        },
+        .hitbox = .{
+            .scale = .{
+                .x = 0.5,
+                .y = 0.6,
+            },
+            .offset = .{
+                .x = 0.0,
+                .y = 6.0,
+            },
+        },
         .speed = 400.0,
         .color = .yellow,
     }, .{

@@ -8,10 +8,10 @@ const Projectile = @import("../entities/projectile.zig");
 pub fn updatePlayer(player: *Player, input: Input, screen_size: Vec2, dt: f32) void {
     player.update(input, dt);
     const cur_pos = player.body.position;
-    const size = player.body.size;
+    const bounds = player.body.bounds;
     player.body.position = .{
-        .x = std.math.clamp(cur_pos.x, size / 2.0, screen_size.x - size / 2.0),
-        .y = std.math.clamp(cur_pos.y, size / 2.0, screen_size.y - size / 2.0),
+        .x = std.math.clamp(cur_pos.x, bounds.x / 2.0, screen_size.x - bounds.x / 2.0),
+        .y = std.math.clamp(cur_pos.y, bounds.y / 2.0, screen_size.y - bounds.y / 2.0),
     };
 }
 

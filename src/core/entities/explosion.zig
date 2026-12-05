@@ -69,8 +69,8 @@ pub fn init(
         );
 
         const speed = random.genFloatRange(
-            source_size * 2.0,
-            source_size * 6.0,
+            source_size * 0.75,
+            source_size * 1.5,
         );
 
         particle.* = .{
