@@ -1,6 +1,5 @@
 const common = @import("common");
 const Vec2 = common.Vec2;
-const Color = common.Color;
 
 const Hitbox = @import("hitbox.zig");
 
@@ -9,7 +8,6 @@ position: Vec2,
 bounds: Vec2,
 hitbox: Hitbox,
 speed: f32,
-color: Color,
 
 pub fn is_collided(
     self: *const Self,

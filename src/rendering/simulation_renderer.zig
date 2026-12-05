@@ -11,11 +11,13 @@ const ResourceManager = resources_module.ResourceManager;
 const PlayerRenderer = @import("player_renderer.zig");
 const EnemyRenderer = @import("enemy_renderer.zig");
 const ProjectileRenderer = @import("projectile_renderer.zig");
+const ExplosionRenderer = @import("explosion_renderer.zig");
 
 const Self = @This();
 player_renderer: PlayerRenderer,
 enemy_renderer: EnemyRenderer,
 projectile_renderer: ProjectileRenderer,
+explosion_renderer: ExplosionRenderer,
 
 pub fn init(
     resources: *const ResourceManager,
@@ -24,6 +26,7 @@ pub fn init(
         .player_renderer = try PlayerRenderer.init(resources),
         .enemy_renderer = try EnemyRenderer.init(resources),
         .projectile_renderer = try ProjectileRenderer.init(resources),
+        .explosion_renderer = try ExplosionRenderer.init(resources),
     };
 }
 
@@ -54,28 +57,9 @@ pub fn draw(
         view.projectiles,
     );
 
-    drawExplosions(view.explosions);
-}
-
-fn drawExplosions(
-    explosions: []const Explosion,
-) void {
-    for (explosions) |explosion| {
-        for (explosion.particles[0..explosion.particle_count]) |particle| {
-            if (particle.expired())
-                continue;
-
-            var color = particle.color;
-            const remaining = 1.0 - particle.progress();
-            color.a = @intFromFloat(255.0 * remaining);
-
-            platform.drawCircle(
-                particle.position.x,
-                particle.position.y,
-                particle.radius,
-                color,
-            );
-        }
-    }
+    self.explosion_renderer.draw(
+        resources,
+        view.explosions
+    );
 }
 

@@ -2,7 +2,6 @@ const std = @import("std");
 const common = @import("common");
 
 const Vec2 = common.Vec2;
-const Color = common.Color;
 const Random = common.Random;
 
 pub const max_particles = 24;
@@ -13,7 +12,6 @@ pub const Particle = struct {
     radius: f32,
     age: f32 = 0.0,
     lifetime: f32,
-    color: Color,
 
     pub fn update(
         self: *Particle,
@@ -52,7 +50,6 @@ pub fn init(
     random: *Random,
     position: Vec2,
     source_size: f32,
-    color: Color,
 ) Self {
     var explosion: Self = .{
         .particles = undefined,
@@ -79,9 +76,8 @@ pub fn init(
                 .x = @cos(angle) * speed,
                 .y = @sin(angle) * speed,
             },
-            .radius = random.genFloatRange(1.5, 4.0),
+            .radius = random.genFloatRange(6.0, 14.0),
             .lifetime = random.genFloatRange(0.35, explosion.lifetime),
-            .color = color,
         };
     }
 

@@ -74,6 +74,10 @@ pub fn init(config: Config) !Self {
         "texture/enemy_big",
         "enemy-organic-big-320-160.png"
     );
+    _ = try resources.loadTexture(
+        "texture/explosion_organic",
+        "explosion-organic.png"
+    );
 
     const main_menu = try MainMenu.init(&resources);
 

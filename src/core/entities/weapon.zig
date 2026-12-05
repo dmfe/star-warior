@@ -1,9 +1,6 @@
-const Color = @import("common").Color;
-
 const Self = @This();
 projectile_size: f32,
 projectile_speed: f32,
-projectile_color: Color,
 cooldown: f64,
 next_activation_time: f64,
 

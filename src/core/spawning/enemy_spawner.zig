@@ -1,6 +1,5 @@
 const std = @import("std");
 const common = @import("common");
-const Color = common.Color;
 const Random = common.Random;
 const Vec2 = common.Vec2;
 const Enemy = @import("../entities/enemy.zig");
@@ -9,28 +8,16 @@ const EnemyParams = @import("enemy_params.zig");
 
 const Self = @This();
 enemy_params: EnemyParams,
-colors: []Color,
 next_generation_time: f64,
 
 pub fn init(
-    allocator: std.mem.Allocator,
     params: EnemyParams,
-    source_colors: []const Color,
     current_time: f64,
 ) !Self {
-    const own_colors = try allocator.dupe(Color, source_colors);
-    errdefer allocator.free(own_colors);
-
     return .{
         .enemy_params = params,
-        .colors = own_colors,
         .next_generation_time = current_time - 0.1,
     };
-}
-
-pub fn deinit(self: *Self, allocator: std.mem.Allocator) void {
-    allocator.free(self.colors);
-    self.colors = &.{};
 }
 
 pub fn spawn(
@@ -61,7 +48,6 @@ pub fn spawn(
             .bounds = bounds,
             .hitbox = enemyHitbox(kind),
             .speed = random.genFloatRange(params.min_speed, params.max_speed),
-            .color = random.randomColor(self.colors),
         },
         .kind = kind,
         .score_value = enemyScore(kind),

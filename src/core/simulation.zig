@@ -3,7 +3,6 @@ const common = @import("common");
 const platform = @import("platform");
 
 const Random = common.Random;
-const Color = common.Color;
 const Vec2 = common.Vec2;
 
 const Input = @import("input.zig");
@@ -45,14 +44,6 @@ pub fn init(
         .y = platform.screenHeight(),
     };
     const simulation_time: f64 = 0.0;
-    const enemy_colors = [_]Color{
-        .red,
-        .blue,
-        .green,
-        .orange,
-        .purple,
-        .gold,
-    };
     const enemy_params: EnemyParams = .{
         .generation_chance = 85,
         .generation_cooldown = 0.3,
@@ -62,12 +53,9 @@ pub fn init(
         .max_speed = 150.0,
     };
     const enemy_spawner = try EnemySpawner.init(
-        allocator,
         enemy_params,
-        enemy_colors[0..],
         simulation_time,
     );
-    errdefer enemy_spawner.deinit(allocator);
 
     var player = Player.init(.{
         .position = .{
@@ -89,11 +77,9 @@ pub fn init(
             },
         },
         .speed = 400.0,
-        .color = .yellow,
     }, .{
         .projectile_size = 16.0,
         .projectile_speed = 800.0,
-        .projectile_color = .green,
         .cooldown = 0.1,
         .next_activation_time = simulation_time - 0.1,
     });
@@ -120,7 +106,6 @@ pub fn init(
 }
 
 pub fn deinit(self: *Self) void {
-    self.enemy_spawner.deinit(self.allocator);
     self.enemies.deinit(self.allocator);
     self.projectiles.deinit(self.allocator);
     self.explosions.deinit(self.allocator);

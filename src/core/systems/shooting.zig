@@ -29,7 +29,6 @@ pub fn update(
                     },
                 },
                 .speed = weapon.projectile_speed,
-                .color = weapon.projectile_color,
             },
         };
         try projectiles.append(allocator, projectile);
