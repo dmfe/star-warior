@@ -89,6 +89,8 @@ pub fn update(
     const app_command = try self.applyLayerCommand(layer_command, settings);
     if (app_command != .none)
         return app_command;
+    if (layer_command != .none)
+        return .none;
 
     if (!self.layers.blocksSimulationUpdate()) {
         self.simulation_renderer.update(delta_time);
