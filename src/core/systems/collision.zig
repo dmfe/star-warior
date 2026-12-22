@@ -7,9 +7,11 @@ const Enemy = @import("../entities/enemy.zig");
 const Explosion = @import("../entities/explosion.zig");
 const Projectile = @import("../entities/projectile.zig");
 const Statistics = @import("../statistics.zig");
+const EnemyExplosionCount = @import("../simulation_events.zig").EnemyExplosionCount;
 
 pub const Result = struct {
     player_died: bool = false,
+    enemy_explosions: EnemyExplosionCount = EnemyExplosionCount.initFill(0),
 };
 
 pub fn update(
@@ -51,6 +53,7 @@ pub fn update(
                 p.destroyed = true;
                 e.destroyed = true;
                 statistics.addScore(e.score_value);
+                result.enemy_explosions.getPtr(e.kind).* += 1;
             }
         }
     }

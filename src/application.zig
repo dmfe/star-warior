@@ -85,6 +85,18 @@ pub fn init(config: Config) !Self {
         "sound/player_shot",
         "blaster.wav"
     );
+    _ = try resources.loadSound(
+        "sound/explosion-organic-small",
+        "organic_enemy_explosion1.wav"
+    );
+    _ = try resources.loadSound(
+        "sound/explosion-organic-medium",
+        "organic_enemy_explosion2.wav"
+    );
+    _ = try resources.loadSound(
+        "sound/explosion-organic-big",
+        "organic_enemy_explosion3.wav"
+    );
 
     const main_menu = try MainMenu.init(&resources);
 

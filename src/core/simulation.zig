@@ -162,6 +162,7 @@ pub fn update(
     );
 
     events.player_died = collision_result.player_died;
+    events.enemy_explosions = collision_result.enemy_explosions;
 
     return events;
 }

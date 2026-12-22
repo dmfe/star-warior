@@ -4,7 +4,7 @@ const common = @import("common");
 const Vec2 = common.Vec2;
 const Random = common.Random;
 
-pub const max_particles = 24;
+pub const max_particles = 36;
 
 pub const Particle = struct {
     position: Vec2,
@@ -54,7 +54,7 @@ pub fn init(
     var explosion: Self = .{
         .particles = undefined,
         .particle_count = max_particles,
-        .lifetime = 0.8,
+        .lifetime = 1.0,
     };
 
     for (
