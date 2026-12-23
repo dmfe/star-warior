@@ -134,6 +134,7 @@ pub fn build(b: *std.Build) !void {
     exe_mod.addImport("app", app.root_module);
     exe_mod.addImport("settings", settings.root_module);
     exe_mod.addImport("resources", resources.root_module);
+    exe_mod.addImport("audio", audio.root_module);
 
     const run_step = b.step("run", "Run star-warior application");
 

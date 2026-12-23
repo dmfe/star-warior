@@ -23,6 +23,7 @@ pub const closeAudio = common.closeAudio;
 pub const Shader = @import("raylib/shader.zig");
 pub const Texture = @import("raylib/texture.zig");
 pub const Sound = @import("raylib/sound.zig");
+pub const Music = @import("raylib/music.zig");
 
 const storage = if (builtin.target.os.tag == .emscripten)
     @import("storage_web.zig")

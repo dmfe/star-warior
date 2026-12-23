@@ -9,7 +9,7 @@ pub fn init(
     path: [:0]const u8,
     allocator: std.mem.Allocator,
 ) !Self {
-    const sound_resource_path = "assets/sounds";
+    const sound_resource_path = "assets/sounds/sfx";
     const sound_path = if (builtin.target.os.tag == .emscripten)
         try std.fs.path.joinZ(
             allocator,

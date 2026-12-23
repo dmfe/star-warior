@@ -6,6 +6,7 @@ const ResourceStorage = @import("resource_storage.zig").ResourceStorage;
 const ShaderHandle = handles.ShaderHandle;
 const TextureHandle = handles.TextureHandle;
 const SoundHandle = handles.SoundHandle;
+const MusicHandle = handles.MusicHandle;
 
 const Shader = platform.Shader;
 fn destroyShader(shader: *Shader) void {
@@ -37,11 +38,22 @@ const SoundStorage = ResourceStorage(
     destroySound,
 );
 
+const Music = platform.Music;
+fn destroyMusic(music: *Music) void {
+    music.deinit();
+}
+const MusicStorage = ResourceStorage(
+    Music,
+    MusicHandle,
+    destroyMusic,
+);
+
 const Self = @This();
 allocator: std.mem.Allocator,
 shaders: ShaderStorage,
 textures: TextureStorage,
 sounds: SoundStorage,
+music: MusicStorage,
 
 pub fn init(allocator: std.mem.Allocator) Self {
     return .{
@@ -49,10 +61,12 @@ pub fn init(allocator: std.mem.Allocator) Self {
         .shaders = ShaderStorage.init(allocator),
         .textures = TextureStorage.init(allocator),
         .sounds = SoundStorage.init(allocator),
+        .music = MusicStorage.init(allocator),
     };
 }
 
 pub fn deinit(self: *Self) void {
+    self.music.deinit();
     self.sounds.deinit();
     self.textures.deinit();
     self.shaders.deinit();
@@ -192,5 +206,50 @@ pub fn getSoundConst(
     handle: SoundHandle,
 ) ?*const Sound {
     return self.sounds.getConst(handle);
+}
+
+pub fn loadMusic(
+    self: *Self,
+    id: []const u8,
+    path: [:0]const u8,
+) !MusicHandle {
+    if (self.findMusic(id)) |_|
+        return error.DuplicateResourceId;
+
+    var music = try Music.init(
+        path,
+        self.allocator,
+    );
+    errdefer music.deinit();
+
+    return try self.music.insert(id, music);
+}
+
+pub fn findMusic(
+    self: *const Self,
+    id: []const u8,
+) ?MusicHandle {
+    return self.music.find(id);
+}
+
+pub fn requireMusic(
+    self: *const Self,
+    id: []const u8,
+) !MusicHandle {
+    return self.music.require(id);
+}
+
+pub fn getMusic(
+    self: *Self,
+    handle: MusicHandle,
+) ?*Music {
+    return self.music.get(handle);
+}
+
+pub fn getMusicConst(
+    self: *const Self,
+    handle: MusicHandle,
+) ?*const Music {
+    return self.music.getConst(handle);
 }
 

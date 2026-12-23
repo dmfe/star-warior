@@ -5,6 +5,7 @@ const common = @import("common");
 const platform = @import("platform");
 const settings_module = @import("settings");
 const resources_module = @import("resources");
+const audio = @import("audio");
 
 const Input = core.Input;
 
@@ -20,6 +21,8 @@ const Settings = settings_module.Settings;
 
 const ResourceManager = resources_module.ResourceManager;
 
+const MusicPlayer = audio.MusicPlayer;
+
 pub const Config = struct {
     title: [:0]const u8,
     width: i32,
@@ -33,6 +36,7 @@ random: Random,
 settings: Settings,
 state: AppState,
 resources: ResourceManager,
+music: MusicPlayer,
 exit_required: bool = false,
 
 pub fn init(config: Config) !Self {
@@ -97,8 +101,18 @@ pub fn init(config: Config) !Self {
         "sound/explosion-organic-big",
         "organic_enemy_explosion3.wav"
     );
+    _ = try resources.loadMusic(
+        "music/main-theme",
+        "main_theme.ogg"
+    );
+    _ = try resources.loadMusic(
+        "music/organic-level1",
+        "organic_level1.ogg"
+    );
 
     const main_menu = try MainMenu.init(&resources);
+    var music = try MusicPlayer.init(&resources);
+    music.play(&resources, .main_menu);
 
     return .{
         .allocator = allocator,
@@ -108,6 +122,7 @@ pub fn init(config: Config) !Self {
             .main_menu = main_menu,
         },
         .resources = resources,
+        .music = music,
     };
 }
 
@@ -138,6 +153,8 @@ pub fn run(self: *Self) !void {
 
         if (self.exit_required)
             break;
+
+        self.music.update(&self.resources);
 
         platform.beginFrame();
         defer platform.endFrame();
@@ -178,6 +195,7 @@ fn applyCommand(
             self.state = .{
                 .gameplay = gameplay,
             };
+            self.music.play(&self.resources, .level_1);
         },
         .return_to_menu => {
             const main_menu = try MainMenu.init(
@@ -187,6 +205,7 @@ fn applyCommand(
             self.state = .{
                 .main_menu = main_menu,
             };
+            self.music.play(&self.resources, .main_menu);
         },
         .exit => {
             self.exit_required = true;

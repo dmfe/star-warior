@@ -4,7 +4,7 @@ const common = @import("common");
 const Vec2 = common.Vec2;
 const Random = common.Random;
 
-pub const max_particles = 36;
+pub const max_particles = 48;
 
 pub const Particle = struct {
     position: Vec2,
