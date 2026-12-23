@@ -16,10 +16,12 @@ const AppState = app.State;
 const AppCommand = app.Command;
 const Gameplay = app.Gameplay;
 const MainMenu = app.MainMenu;
+const loadingScreen = app.loadingScreen;
 
 const Settings = settings_module.Settings;
 
 const ResourceManager = resources_module.ResourceManager;
+const ResourceLoader = resources_module.ResourceLoader;
 
 const MusicPlayer = audio.MusicPlayer;
 
@@ -30,13 +32,21 @@ pub const Config = struct {
     resizable: bool,
 };
 
+const Session = struct {
+    state: AppState,
+    music: MusicPlayer,
+
+    fn deinit(self: *Session) void {
+        self.state.deinit();
+    }
+};
+
 const Self = @This();
 allocator: std.mem.Allocator,
 random: Random,
 settings: Settings,
-state: AppState,
 resources: ResourceManager,
-music: MusicPlayer,
+loader: ResourceLoader,
 exit_required: bool = false,
 
 pub fn init(config: Config) !Self {
@@ -53,93 +63,99 @@ pub fn init(config: Config) !Self {
     platform.initAudio();
     errdefer platform.closeAudio();
 
-    var resources = ResourceManager.init(allocator);
-    errdefer resources.deinit();
-
-    // loading resources
-    _ = try resources.loadShader(
-        "shader/starfield",
-        "starfield.fs",
-    );
-    _ = try resources.loadTexture(
-        "texture/player",
-        "star-warior-sheet-160-600.png",
-    );
-    _ = try resources.loadTexture(
-        "texture/player_projectile",
-        "bolts-64-32.png",
-    );
-    _ = try resources.loadTexture(
-        "texture/enemy_small",
-        "enemy-organic-small-160-80.png"
-    );
-    _ = try resources.loadTexture(
-        "texture/enemy_medium",
-        "enemy-organic-medium-256-128.png"
-    );
-    _ = try resources.loadTexture(
-        "texture/enemy_big",
-        "enemy-organic-big-320-160.png"
-    );
-    _ = try resources.loadTexture(
-        "texture/explosion_organic",
-        "explosion-organic.png"
-    );
-    _ = try resources.loadSound(
-        "sound/player_shot",
-        "blaster.wav"
-    );
-    _ = try resources.loadSound(
-        "sound/explosion-organic-small",
-        "organic_enemy_explosion1.wav"
-    );
-    _ = try resources.loadSound(
-        "sound/explosion-organic-medium",
-        "organic_enemy_explosion2.wav"
-    );
-    _ = try resources.loadSound(
-        "sound/explosion-organic-big",
-        "organic_enemy_explosion3.wav"
-    );
-    _ = try resources.loadMusic(
-        "music/main-theme",
-        "main_theme.ogg"
-    );
-    _ = try resources.loadMusic(
-        "music/organic-level1",
-        "organic_level1.ogg"
-    );
-
-    const main_menu = try MainMenu.init(&resources);
-    var music = try MusicPlayer.init(&resources);
-    music.play(&resources, .main_menu);
+    const resources = ResourceManager.init(allocator);
 
     return .{
         .allocator = allocator,
         .random = Random.init(),
         .settings = .{},
-        .state = .{
-            .main_menu = main_menu,
-        },
         .resources = resources,
-        .music = music,
+        .loader = ResourceLoader.init(),
     };
 }
 
 pub fn deinit(self: *Self) void {
-    self.state.deinit();
     self.resources.deinit();
     platform.closeAudio();
     platform.closeWindow();
 }
 
 pub fn run(self: *Self) !void {
+    try self.loadResources();
+
+    if (platform.shouldClose() or self.exit_required)
+        return;
+
+    try self.waitForStart();
+
+    if (platform.shouldClose() or self.exit_required)
+        return;
+
+    const main_menu = try MainMenu.init(&self.resources);
+
+    var music = try MusicPlayer.init(&self.resources);
+    music.play(&self.resources, .main_menu);
+
+    var session: Session = .{
+        .state = .{
+            .main_menu = main_menu,
+        },
+        .music = music,
+    };
+    defer session.deinit();
+
+    try self.runSession(&session);
+}
+
+fn loadResources(self: *Self) !void {
+    var elapsed: f32 = 0.0;
+
+    while (
+        !self.loader.isComplete() and
+        !platform.shouldClose() and
+        !self.exit_required
+    ) {
+        try self.loader.loadNext(&self.resources);
+
+        elapsed += @min(platform.deltaTime(), 0.1);
+
+        platform.beginFrame();
+        defer platform.endFrame();
+
+        try loadingScreen.draw(elapsed);
+    }
+}
+
+fn waitForStart(self: *Self) !void {
+    _ = platform.consumeAnyKeyPress();
+
+    var first_frame = true;
+
+    while (!platform.shouldClose() and !self.exit_required) {
+        platform.beginFrame();
+        defer platform.endFrame();
+
+        try loadingScreen.drawPressToStart();
+
+        if (
+            !first_frame and
+            (platform.consumeAnyKeyPress() or
+                platform.isMouseLeftButtonPressed())
+        ) {
+            return;
+        }
+
+        first_frame = false;
+    }
+}
+
+fn runSession(self: *Self, session: *Session) !void {
     while (!platform.shouldClose() and !self.exit_required) {
         const input = Input.poll();
 
         const frame_time = platform.deltaTime();
         const delta_time = @min(frame_time, 0.1);
-        const command: AppCommand = switch (self.state) {
+        const command: AppCommand = switch (session.state) {
             .main_menu => |*main_menu| main_menu.update(input),
             .gameplay => |*gameplay| try gameplay.update(
                 &self.resources,
@@ -149,12 +165,12 @@ pub fn run(self: *Self) !void {
             ),
         };
 
-        try self.applyCommand(command);
+        try self.applyCommand(session, command);
 
         if (self.exit_required)
             break;
 
-        self.music.update(&self.resources);
+        session.music.update(&self.resources);
 
         platform.beginFrame();
         defer platform.endFrame();
@@ -163,7 +179,7 @@ pub fn run(self: *Self) !void {
             .x = platform.screenWidth(),
             .y = platform.screenHeight(),
         };
-        switch (self.state) {
+        switch (session.state) {
             .main_menu => |*main_menu| try main_menu.draw(
                 &self.resources,
                 resolution,
@@ -181,6 +197,7 @@ pub fn run(self: *Self) !void {
 
 fn applyCommand(
     self: *Self,
+    session: *Session,
     command: AppCommand,
 ) !void {
     switch (command) {
@@ -191,25 +208,24 @@ fn applyCommand(
                 self.random,
                 &self.resources,
             );
-            self.state.deinit();
-            self.state = .{
+            session.state.deinit();
+            session.state = .{
                 .gameplay = gameplay,
             };
-            self.music.play(&self.resources, .level_1);
+            session.music.play(&self.resources, .level_1);
         },
         .return_to_menu => {
             const main_menu = try MainMenu.init(
                 &self.resources
             );
-            self.state.deinit();
-            self.state = .{
+            session.state.deinit();
+            session.state = .{
                 .main_menu = main_menu,
             };
-            self.music.play(&self.resources, .main_menu);
+            session.music.play(&self.resources, .main_menu);
         },
         .exit => {
             self.exit_required = true;
         },
     }
 }
-

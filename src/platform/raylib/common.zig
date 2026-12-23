@@ -59,6 +59,20 @@ pub fn isKeyPressed(button: Button) bool {
     return rl.isKeyPressed(toRaylibKey(button));
 }
 
+pub fn consumeAnyKeyPress() bool {
+    var pressed = false;
+
+    while (rl.getKeyPressed() != .null) {
+        pressed = true;
+    }
+
+    return pressed;
+}
+
+pub fn isMouseLeftButtonPressed() bool {
+    return rl.isMouseButtonPressed(.left);
+}
+
 // Frame
 pub fn beginFrame() void {
     rl.beginDrawing();
@@ -124,4 +138,3 @@ fn toRaylibKey(button: Button) rl.KeyboardKey {
         .i => .i,
     };
 }
-

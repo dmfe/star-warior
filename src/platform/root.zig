@@ -8,6 +8,8 @@ pub const beginFrame = common.beginFrame;
 pub const endFrame = common.endFrame;
 pub const isKeyDown = common.isKeyDown;
 pub const isKeyPressed = common.isKeyPressed;
+pub const consumeAnyKeyPress = common.consumeAnyKeyPress;
+pub const isMouseLeftButtonPressed = common.isMouseLeftButtonPressed;
 pub const drawRect = common.drawRect;
 pub const drawCircle = common.drawCircle;
 pub const drawText = common.drawText;
@@ -31,4 +33,3 @@ else
     @import("storage_desktop.zig");
 pub const loadMaxScore = storage.loadMaxScore;
 pub const saveMaxScore = storage.saveMaxScore;
-

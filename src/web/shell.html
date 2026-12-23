@@ -18,15 +18,60 @@
         margin: auto; 
         outline: none; 
       }
+      #loading-overlay {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #000;
+        color: #fff;
+        font: 30px monospace;
+        z-index: 10;
+      }
     </style>
   </head>
   <body>
     <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+    <div id="loading-overlay">Loading<span id="loading-dots">.</span></div>
     
     <script type='text/javascript'>
+      var loadingDotsTimer = null;
+
       var Module = {
-        canvas: (function() { return document.getElementById('canvas'); })()
+        canvas: (function() { return document.getElementById('canvas'); })(),
+        onRuntimeInitialized: function() {
+          if (loadingDotsTimer !== null) {
+            clearInterval(loadingDotsTimer);
+          }
+
+          var overlay = document.getElementById('loading-overlay');
+          if (overlay) overlay.remove();
+        }
       };
+    </script>
+
+    <script type='text/javascript'>
+      (function() {
+        var dots = document.getElementById('loading-dots');
+        if (!dots) return;
+
+        var count = 1;
+        loadingDotsTimer = setInterval(function() {
+          count = (count % 3) + 1;
+          dots.textContent = '.'.repeat(count);
+        }, 300);
+      })();
+
+      document.addEventListener('keydown', function unlockAudio() {
+        if (window.miniaudio && typeof window.miniaudio.unlock === 'function') {
+          window.miniaudio.unlock();
+          document.removeEventListener('keydown', unlockAudio, true);
+        }
+      }, true);
     </script>
     
     {{{ SCRIPT }}}
